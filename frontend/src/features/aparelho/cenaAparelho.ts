@@ -201,6 +201,7 @@ export function criarCena(cv: HTMLCanvasElement, aoPerderContexto: () => void) {
     const w = cv.clientWidth,
       h = cv.clientHeight,
       dpr = devicePixelRatio || 1
+    if (!w || !h) return []
     cv.width = Math.round(w * dpr)
     cv.height = Math.round(h * dpr)
     ctx.scale(dpr, dpr)

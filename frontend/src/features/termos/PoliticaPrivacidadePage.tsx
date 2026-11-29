@@ -26,7 +26,9 @@ const SECOES: SecaoLegal[] = [
   {
     titulo: '4. Com quem compartilhamos',
     paragrafos: [
-      'Apenas com os provedores que operam a plataforma: autenticação e banco de dados, hospedagem do servidor e hospedagem do site. Eles tratam os dados só para prestar esse serviço.',
+      'Usamos provedores para autenticação e banco de dados, hospedagem do servidor e hospedagem do site.',
+      'Quando você solicita uma devolutiva ou configuração, enviamos o texto do exercício fictício. A cada pergunta à Clara, enviamos ao provedor as mensagens desde o início da conversa atual, incluindo a nova pergunta. A conversa comporta até 12 perguntas. Usamos Gemini ou Groq. Ao preparar um rascunho de cadastro, enviamos somente os dados fictícios digitados no campo do rascunho. Os anexos ficam fora desse envio.',
+      'O Fisiotech guarda contagens agregadas de respostas do assistente. Neste navegador, Clara guarda por conta as conversas e os rascunhos das últimas 72 horas desde a última resposta. Ao abrir o histórico, remove as sessões vencidas. Você pode excluir uma conversa deste navegador a qualquer momento pelo histórico.',
     ],
   },
   {

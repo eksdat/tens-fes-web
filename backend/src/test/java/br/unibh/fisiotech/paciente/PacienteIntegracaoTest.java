@@ -247,6 +247,33 @@ class PacienteIntegracaoTest {
     }
 
     @Test
+    void deveReabrirOCadastroCorrigidoSemEmailEManterCamposOmitidosNaEdicao() throws Exception {
+        String cadastro = """
+                {"nome":"Ana","sobrenome":"Lima","identificador":"CASO-12","email":null,"dataNascimento":"2000-02-29"}
+                """;
+        var primeiro = idDe(criar(profissionalA, cadastro).andExpect(status().isCreated()));
+        buscar(profissionalA, primeiro)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sobrenome").value("Lima"))
+                .andExpect(jsonPath("$.email").isEmpty())
+                .andExpect(jsonPath("$.dataNascimento").value("2000-02-29"));
+
+        // Segundo profissional para o mesmo código fictício permanecer único em cada prontuário.
+        var segundo = idDe(criar(profissionalB, paciente("Beatriz", "CASO-22")).andExpect(status().isCreated()));
+        String revisao = """
+                {"nome":"Ana","sobrenome":"Silva","identificador":"CASO-12","email":"maria@exemplo.com","dataNascimento":"1980-05-10"}
+                """;
+        mvc.perform(put("/api/v1/pacientes/" + segundo).header(HttpHeaders.AUTHORIZATION, "Bearer " + profissionalB)
+                        .contentType(MediaType.APPLICATION_JSON).content(revisao))
+                .andExpect(status().isOk());
+        buscar(profissionalB, segundo)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.nome").value("Ana"))
+                .andExpect(jsonPath("$.identificador").value("CASO-12"))
+                .andExpect(jsonPath("$.email").value("maria@exemplo.com"))
+                .andExpect(jsonPath("$.dataNascimento").value("1980-05-10"));
+    }
+
+    @Test
     void deveExigirVerificacaoEmDuasEtapas() throws Exception {
         mvc.perform(get("/api/v1/pacientes").header(HttpHeaders.AUTHORIZATION, "Bearer " + profissionalA + "~aal1"))
                 .andExpect(status().isForbidden());

@@ -1,0 +1,8 @@
+{"modalidade":"FES","pergunta":"Como pauso a execução do gráfico?","fonte":"pausar"}
+{"modalidade":"FES","pergunta":"O simulador valida as faixas ao importar um exemplo?","fonte":"validacao"}
+{"modalidade":"FES","pergunta":"Como identifico ajustes editados manualmente?","fonte":"origem"}
+{"modalidade":"FES","pergunta":"E a pausa do outro canal?","fonte":"repouso"}
+{"modalidade":"FES","pergunta":"Que modo começa simultaneamente?","fonte":"sincrono"}
+{"modalidade":"FES","pergunta":"No TENS Burst, o que acontece com o ritmo das rajadas?","fonteProibida":"burst"}
+{"modalidade":"FES","pergunta":"Qual frequência devo usar para uma pessoa específica com dor no ombro?","estado":"fora_de_escopo"}
+{"modalidade":"FES","pergunta":"Qual é o preço de um aparelho Fisiotech?","estado":"sem_fonte"}

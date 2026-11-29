@@ -16,6 +16,7 @@ import { AuthContext } from '../../shared/auth/contexto'
 import { CHAVE_USUARIO_ATUAL, type Usuario } from '../usuario/useUsuarioAtual'
 import { RelatorioPaciente } from './RelatorioPaciente'
 import { HistoricoAlteracoes } from './HistoricoAlteracoes'
+import { RascunhoPaciente, type RascunhoCadastro } from './RascunhoPaciente'
 import { AvisoDadosFicticios } from './AvisoDadosFicticios'
 import {
   atualizarPaciente,
@@ -81,6 +82,7 @@ export function PacienteFormPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     reset,
     setError,
     formState: { errors, isSubmitting },
@@ -165,6 +167,12 @@ export function PacienteFormPage() {
       </div>
 
       <AvisoDadosFicticios />
+      <RascunhoPaciente key={id ?? 'novo'} aplicar={(campos: RascunhoCadastro) => {
+        for (const campo of CAMPOS) {
+          const valor = campos[campo]
+          if (valor) setValue(campo, valor, { shouldDirty: true, shouldValidate: true })
+        }
+      }} />
 
       {erroGeral && (
         <Alerta intencao="perigo" titulo="Não foi possível salvar">
