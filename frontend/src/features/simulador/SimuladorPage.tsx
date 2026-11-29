@@ -157,7 +157,7 @@ export function SimuladorPage({ modalidadeDoModulo }: { modalidadeDoModulo?: Mod
       if (novos) {
         confirmados.current = novos
         setTextos(novos)
-        setOrigemIa('aplicada')
+        setOrigemIa(localizacao.state?.configuracaoIaEditada ? 'editada' : 'aplicada')
         atualizar({ emExecucao: false })
         tituloPulso.current?.focus()
         return

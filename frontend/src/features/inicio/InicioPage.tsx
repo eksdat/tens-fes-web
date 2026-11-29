@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useOutletContext } from 'react-router'
 import { BotaoLink } from '../../shared/ui/Botao'
 import { FolhasDecorativas } from '../../shared/ui/FolhasDecorativas'
 import { OndaFes, OndaTens } from '../../shared/ui/Icones'
@@ -58,6 +58,7 @@ const FERRAMENTAS: Record<Usuario['perfil'], Ferramenta[]> = {
 
 export function InicioPage() {
   const usuario = useUsuarioAtual().data
+  const montarClara = useOutletContext<((elemento: HTMLDivElement | null) => void) | undefined>()
   const profissional = usuario?.perfil === 'PROFISSIONAL'
   const primeiroNome = usuario?.nome.split(' ')[0]
   const ferramentas = FERRAMENTAS[usuario?.perfil ?? 'ESTUDANTE']
@@ -80,6 +81,7 @@ export function InicioPage() {
           </div>
         </div>
       </header>
+      {profissional && <div ref={montarClara} />}
 
       {profissional && (
         <section className="tf-pilha" aria-labelledby="titulo-pratica">

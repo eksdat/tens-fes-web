@@ -9,6 +9,14 @@ function Base({ className, children }: Props & { children: React.ReactNode }) {
   )
 }
 
+export function IconeEnviar(props: Props) {
+  return (
+    <Base {...props}>
+      <path d="m21 3-7 18-4-8-8-4 19-6ZM10 13 21 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </Base>
+  )
+}
+
 export function IconeInfo(props: Props) {
   return (
     <Base {...props}>
