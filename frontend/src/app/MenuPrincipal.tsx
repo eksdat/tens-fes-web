@@ -16,6 +16,7 @@ import {
 import { Marca } from '../shared/ui/Marca'
 import { ABAS, type Aba } from './abas'
 import { BuscaRapida } from './BuscaRapida'
+import { ChatSimulador } from '../features/simulador/ChatSimulador'
 
 const ICONES: Record<string, ReactNode> = {
   '/': <IconeInicio />,
@@ -25,7 +26,7 @@ const ICONES: Record<string, ReactNode> = {
   '/pacientes': <IconePacientes />,
 }
 
-export function MenuPrincipal({ abas = ABAS }: { abas?: Aba[] }) {
+export function MenuPrincipal({ abas = ABAS, inicioClara }: { abas?: Aba[]; inicioClara?: HTMLDivElement | null }) {
   const { sair } = useAuth()
   const usuario = useUsuarioAtual().data
 
@@ -47,6 +48,7 @@ export function MenuPrincipal({ abas = ABAS }: { abas?: Aba[] }) {
       <div className="tf-menu__acoes">
         <BuscaRapida perfil={usuario?.perfil} aoSair={() => void sair()} />
         <BotaoAcessibilidade />
+        {usuario?.perfil === 'PROFISSIONAL' && <ChatSimulador key={usuario.id} usuarioId={usuario.id} inicio={inicioClara} />}
         {usuario && (
         <DropdownMenu.Root modal={false}>
           <DropdownMenu.Trigger className="tf-menu__conta">
