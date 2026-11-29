@@ -26,7 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class AvaliacaoCasoIa {
     static final String VERSAO = "4";
     static final List<String> CRITERIOS = List.of("objetivo", "cenario", "parametros", "montagem");
-    private static final Map<String, String> TEXTO = Map.of("type", "string");
+    static final Map<String, String> TEXTO = Map.of("type", "string");
     private static final Map<String, Object> CRITERIO = objeto(Map.of("estado", Map.of("type", "string",
             "enum", List.of("coerente", "revisar", "informacao_insuficiente")), "comentario", TEXTO));
     private static final Map<String, Object> ESQUEMA = objeto(Map.of(
@@ -100,31 +100,39 @@ public class AvaliacaoCasoIa {
 
     public Feedback avaliar(Object caso, List<String> trechos, List<String> referencias, String modalidade,
                             Map<String, Map<String, AjustesSimuladorIa.Faixa>> catalogo) {
-        var entrada = json.writeValueAsString(Map.of("exercicio", caso, "materialRevisado", trechos,
-                "modalidade", modalidade, "catalogoDoSimulador", catalogo));
+        var entrada = Map.of("exercicio", caso, "materialRevisado", trechos,
+                "modalidade", modalidade, "catalogoDoSimulador", catalogo);
+        var gerado = gerar(PROMPT, ESQUEMA, entrada);
+        return validar(gerado.resposta(), referencias, gerado.modelo(), modalidade, catalogo);
+    }
+
+    record Geracao(JsonNode resposta, String modelo) {}
+
+    Geracao gerar(String prompt, Map<String, Object> esquema, Object dados) {
+        var entrada = json.writeValueAsString(dados);
         try {
             if (!gemini.isBlank()) {
                 var parte = Map.of("parts", List.of(Map.of("text", entrada)));
                 var corpo = Map.of("contents", List.of(parte), "system_instruction",
-                        Map.of("parts", List.of(Map.of("text", PROMPT))), "generationConfig",
-                        Map.of("responseMimeType", "application/json", "responseJsonSchema", ESQUEMA,
+                        Map.of("parts", List.of(Map.of("text", prompt))), "generationConfig",
+                        Map.of("responseMimeType", "application/json", "responseJsonSchema", esquema,
                                 "maxOutputTokens", 2048));
                 var resposta = chamar("https://generativelanguage.googleapis.com/v1beta/models/"
                         + modeloGemini + ":generateContent", "x-goog-api-key", gemini, corpo);
-                if (resposta != null) return validar(json.readTree(resposta.at("/candidates/0/content/parts/0/text")
-                        .asString("")), referencias, modeloGemini, modalidade, catalogo);
+                if (resposta != null) return new Geracao(json.readTree(resposta.at("/candidates/0/content/parts/0/text")
+                        .asString("")), modeloGemini);
             }
             if (!groq.isBlank()) {
                 var corpo = Map.of("model", modeloGroq, "messages", List.of(
-                        Map.of("role", "system", "content", PROMPT),
+                        Map.of("role", "system", "content", prompt),
                         Map.of("role", "user", "content", entrada)),
                         "response_format", Map.of("type", "json_schema", "json_schema",
-                                Map.of("name", "feedback_educativo", "strict", true, "schema", ESQUEMA)),
+                                Map.of("name", "resposta_educativa", "strict", true, "schema", esquema)),
                         "reasoning_effort", "low", "max_completion_tokens", 2048);
                 var resposta = chamar("https://api.groq.com/openai/v1/chat/completions",
                         "Authorization", "Bearer " + groq, corpo);
-                if (resposta != null) return validar(json.readTree(resposta.at("/choices/0/message/content")
-                        .asString("")), referencias, modeloGroq, modalidade, catalogo);
+                if (resposta != null) return new Geracao(json.readTree(resposta.at("/choices/0/message/content")
+                        .asString("")), modeloGroq);
             }
         } catch (InterruptedException falha) {
             Thread.currentThread().interrupt();
@@ -177,7 +185,7 @@ public class AvaliacaoCasoIa {
         return objeto(campos);
     }
 
-    private static Map<String, Object> objeto(Map<String, ?> propriedades) {
+    static Map<String, Object> objeto(Map<String, ?> propriedades) {
         return Map.of("type", "object", "properties", propriedades,
                 "required", List.copyOf(propriedades.keySet()), "additionalProperties", false);
     }
