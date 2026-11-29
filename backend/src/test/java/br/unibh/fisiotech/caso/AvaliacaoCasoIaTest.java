@@ -7,11 +7,18 @@ import java.util.List;
 import java.util.Map;
 import java.math.BigDecimal;
 import java.util.UUID;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mockito;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
@@ -39,6 +46,8 @@ class AvaliacaoCasoIaTest {
         var larguraFora = json.readTree(resposta.toString().replace("\"largura\":200", "\"largura\":600"));
         assertThat(AjustesSimuladorIa.validar("TENS", comFrequencia, catalogo)).isNull();
         assertThat(AjustesSimuladorIa.validar("TENS", larguraFora, catalogo)).isNull();
+        var modoAusente = json.readTree(resposta.toString().replace("Burst", "FES recíproco"));
+        assertThat(AjustesSimuladorIa.validar("TENS", modoAusente, catalogo)).isNull();
     }
 
     @Test
@@ -46,7 +55,31 @@ class AvaliacaoCasoIaTest {
         var ia = new AvaliacaoCasoIa();
         var usuario = UUID.randomUUID();
         for (int i = 0; i < 5; i++) ia.reservar(usuario);
-        assertThatThrownBy(() -> ia.reservar(usuario)).isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> ia.reservar(usuario)).isInstanceOfSatisfying(ResponseStatusException.class,
+                erro -> assertThat(erro.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS));
+    }
+
+    @Test
+    void deveInformarIndisponibilidadeDepoisDeTentarCadaProvedorUmaVez() throws Exception {
+        var ia = new AvaliacaoCasoIa();
+        var http = Mockito.mock(HttpClient.class);
+        @SuppressWarnings("unchecked")
+        HttpResponse<String> indisponivel = Mockito.mock(HttpResponse.class);
+        Mockito.when(indisponivel.statusCode()).thenReturn(503);
+        Mockito.when(http.send(ArgumentMatchers.any(HttpRequest.class),
+                ArgumentMatchers.<HttpResponse.BodyHandler<String>>any())).thenReturn(indisponivel);
+        ReflectionTestUtils.setField(ia, "http", http);
+        ReflectionTestUtils.setField(ia, "gemini", "chave-ficticia");
+        ReflectionTestUtils.setField(ia, "groq", "chave-ficticia");
+        ReflectionTestUtils.setField(ia, "modeloGemini", "teste");
+        ReflectionTestUtils.setField(ia, "modeloGroq", "teste");
+        assertThatThrownBy(() -> ia.gerar("Consulta educativa", Map.of(), Map.of()))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        erro -> assertThat(erro.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
+        var pedidos = ArgumentCaptor.forClass(HttpRequest.class);
+        Mockito.verify(http, Mockito.times(2)).send(pedidos.capture(), ArgumentMatchers.any());
+        assertThat(pedidos.getAllValues()).extracting(pedido -> pedido.uri().getHost())
+                .containsExactly("generativelanguage.googleapis.com", "api.groq.com");
     }
 
     @EnabledIfEnvironmentVariable(named = "FISIOTECH_TESTAR_IA_REAL", matches = "1")

@@ -67,6 +67,7 @@ test('deveEsconderAbaDeProfissionalParaEstudante', () => {
   renderizar()
 
   expect(screen.queryByRole('link', { name: 'Pacientes' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Abrir Clara, assistente de IA' })).not.toBeInTheDocument()
 })
 
 test('deveMostrarAbaDeProfissionalParaProfissional', () => {
@@ -74,6 +75,7 @@ test('deveMostrarAbaDeProfissionalParaProfissional', () => {
   renderizar()
 
   expect(screen.getByRole('link', { name: 'Pacientes' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Abrir Clara, assistente de IA' })).toBeInTheDocument()
 })
 
 test('deveMostrarONomeEOPerfilDaPessoaNoBotaoDeConta', () => {

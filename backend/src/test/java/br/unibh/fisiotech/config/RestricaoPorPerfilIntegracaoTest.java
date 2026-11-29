@@ -118,6 +118,20 @@ class RestricaoPorPerfilIntegracaoTest {
     }
 
     @Test
+    void deveRestringirChatAoProfissional() throws Exception {
+        cadastrar(ESTUDANTE);
+        mvc.perform(post("/api/v1/simulacoes/ia/chat").header(HttpHeaders.AUTHORIZATION, bearer())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+
+        sub = UUID.randomUUID().toString();
+        cadastrar(PROFISSIONAL);
+        mvc.perform(post("/api/v1/simulacoes/ia/chat").header(HttpHeaders.AUTHORIZATION, bearer())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void deveDarAcessoAoCasoEAnexoSomenteAoEstudanteQueEnviou() throws Exception {
         cadastrar(ESTUDANTE);
         var caso = new MockMultipartFile("caso", "", "application/json", """
