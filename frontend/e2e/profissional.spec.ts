@@ -22,14 +22,14 @@ test('deveExigirOCodigoDoAutenticadorAoEntrar', async ({ page, supabase }) => {
   await page.getByRole('button', { name: 'Verificar' }).click()
 
   await expect(page.getByText('Olá, Capitão')).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Pacientes' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Prontuário' })).toBeVisible()
 })
 
 test('deveCadastrarPacienteAvaliarERegistrarSessao', async ({ page, entrarComo, api }) => {
   await entrarComo(GANCHO)
 
   // Paciente
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Pacientes' }).click()
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Prontuário' }).click()
   await expect(page.getByText('Nenhum paciente cadastrado ainda.')).toBeVisible()
   await page.getByRole('link', { name: 'Novo paciente' }).click()
   await page.getByLabel('Nome', { exact: true }).fill(JOAO.nome)

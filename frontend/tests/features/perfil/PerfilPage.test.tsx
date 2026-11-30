@@ -109,7 +109,7 @@ test('devePromoverParaProfissionalAoSalvarFormularioComSucesso', async () => {
     uf: 'MG',
   })
 
-  const texto = await screen.findByText('Seu perfil agora é Profissional. Você já tem acesso à área de pacientes.')
+  const texto = await screen.findByText('Seu perfil agora é Profissional. Você já tem acesso ao prontuário.')
   expect(texto.closest('output')).toHaveTextContent('Perfil atualizado')
 })
 

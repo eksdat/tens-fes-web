@@ -19,7 +19,7 @@ test('deve encerrar a sessão e avisar quando a API rejeita o token', async ({ p
 test('deve oferecer acesso clínico no início profissional', async ({ page, entrarComo }) => {
   await entrarComo(GANCHO)
   await expect(page.getByRole('heading', { name: 'Prática clínica', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Abrir pacientes' })).toHaveAttribute('href', '/pacientes')
+  await expect(page.getByRole('link', { name: 'Abrir prontuário' })).toHaveAttribute('href', '/pacientes')
 })
 
 test('deve recuperar a senha pelo teclado com formulários acessíveis', async ({ page, supabase }) => {

@@ -19,7 +19,7 @@ vi.mock('@/features/usuario/useUsuarioAtual', async (importOriginal) => ({
 const ABAS = [
   { rotulo: 'Início', para: '/' },
   { rotulo: 'TENS', para: '/tens' },
-  { rotulo: 'Pacientes', para: '/pacientes', perfil: 'PROFISSIONAL' as const },
+  { rotulo: 'Prontuário', para: '/pacientes', perfil: 'PROFISSIONAL' as const },
 ]
 
 function renderizar(rota = '/') {
@@ -46,8 +46,8 @@ test('deveManterAOrdemDasAbas', () => {
   estado.perfil = 'PROFISSIONAL'
   renderizar()
 
-  const nomes = screen.getAllByRole('link', { name: /Início|TENS|Pacientes/ }).map((l) => l.textContent)
-  expect(nomes).toEqual(['Início', 'TENS', 'Pacientes'])
+  const nomes = screen.getAllByRole('link', { name: /Início|TENS|Prontuário/ }).map((l) => l.textContent)
+  expect(nomes).toEqual(['Início', 'TENS', 'Prontuário'])
 })
 
 test('deveMarcarSoAAbaAtual', () => {
@@ -66,7 +66,7 @@ test('deveManterAAbaMarcadaEmSubrota', () => {
 test('deveEsconderAbaDeProfissionalParaEstudante', () => {
   renderizar()
 
-  expect(screen.queryByRole('link', { name: 'Pacientes' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Prontuário' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Abrir Clara, assistente de IA' })).not.toBeInTheDocument()
 })
 
@@ -74,7 +74,7 @@ test('deveMostrarAbaDeProfissionalParaProfissional', () => {
   estado.perfil = 'PROFISSIONAL'
   renderizar()
 
-  expect(screen.getByRole('link', { name: 'Pacientes' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Prontuário' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Abrir Clara, assistente de IA' })).toBeInTheDocument()
 })
 
@@ -116,8 +116,8 @@ test('deveListarPacientesPorUltimoParaProfissional', () => {
 
   const nav = screen.getByRole('navigation', { name: 'Principal' })
   const nomes = within(nav).getAllByRole('listitem').map((i) => i.textContent)
-  expect(nomes).toEqual(['Início', 'TENS', 'FES', 'Criar conteúdo', 'Pacientes'])
-  expect(within(nav).getByRole('link', { name: 'Pacientes' })).toHaveAttribute('href', '/pacientes')
+  expect(nomes).toEqual(['Início', 'TENS', 'FES', 'Criar conteúdo', 'Prontuário'])
+  expect(within(nav).getByRole('link', { name: 'Prontuário' })).toHaveAttribute('href', '/pacientes')
 })
 
 test('deveOferecerMeuPerfilDentroDoMenuDaConta', async () => {

@@ -74,7 +74,7 @@ test('deveEsconderPacientesDoEstudante', async () => {
   renderizar('ESTUDANTE')
   await abrir()
 
-  expect(screen.queryByRole('button', { name: /Pacientes/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Prontuário/ })).not.toBeInTheDocument()
 })
 
 test('deveMostrarPacientesAoProfissional', async () => {

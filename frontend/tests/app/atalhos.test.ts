@@ -3,11 +3,11 @@ import { atalhosDoPerfil, filtrarAtalhos } from '@/app/atalhos'
 const rotulos = (lista: { rotulo: string }[]) => lista.map((a) => a.rotulo)
 
 test('deveOcultarPacientesParaEstudante', () => {
-  expect(rotulos(atalhosDoPerfil('ESTUDANTE'))).not.toContain('Pacientes')
+  expect(rotulos(atalhosDoPerfil('ESTUDANTE'))).not.toContain('Prontuário')
 })
 
 test('deveListarPacientesParaProfissional', () => {
-  expect(rotulos(atalhosDoPerfil('PROFISSIONAL'))).toContain('Pacientes')
+  expect(rotulos(atalhosDoPerfil('PROFISSIONAL'))).toContain('Prontuário')
 })
 
 test('deveListarTudoQuandoAConsultaEstaVazia', () => {

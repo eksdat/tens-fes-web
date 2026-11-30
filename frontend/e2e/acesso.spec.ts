@@ -30,7 +30,7 @@ test('deveEntrarComoEstudanteEVerOInicioDoPerfil', async ({ page, entrarComo }) 
   const menu = page.getByRole('navigation', { name: 'Principal' })
   await expect(menu.getByRole('link', { name: 'TENS' })).toBeVisible()
   await expect(menu.getByRole('link', { name: 'FES' })).toBeVisible()
-  await expect(menu.getByRole('link', { name: 'Pacientes' })).toHaveCount(0)
+  await expect(menu.getByRole('link', { name: 'Prontuário' })).toHaveCount(0)
 })
 
 test('deveManterOEstudanteForaDaAreaDePacientes', async ({ page, entrarComo }) => {
@@ -39,7 +39,7 @@ test('deveManterOEstudanteForaDaAreaDePacientes', async ({ page, entrarComo }) =
   await page.goto('/pacientes')
 
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('heading', { name: 'Pacientes' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Prontuário' })).toHaveCount(0)
 })
 
 test('deveContinuarLogadoAoRecarregarAPagina', async ({ page, entrarComo }) => {
