@@ -1,7 +1,7 @@
 import { expect, test } from './apoio/fixtures'
 import { GANCHO, SININHO } from './apoio/dados'
 
-test('deve mostrar a Clara no Início e pelo botão IA em Pacientes', async ({ page, entrarComo }, info) => {
+test('deve mostrar a Clara no Início e pelo botão IA no Prontuário', async ({ page, entrarComo }, info) => {
   await entrarComo(GANCHO)
   const clara = page.getByRole('region', { name: 'Conversar com a Clara' })
   await clara.getByRole('button', { name: 'Como comparar os canais no FES?' }).click()
@@ -14,7 +14,7 @@ test('deve mostrar a Clara no Início e pelo botão IA em Pacientes', async ({ p
   } }))
   await clara.getByRole('button', { name: 'Enviar mensagem' }).click()
   await expect(clara.getByRole('log')).toContainText('compare os traçados')
-  await page.getByRole('link', { name: 'Abrir pacientes' }).click()
+  await page.getByRole('link', { name: 'Abrir prontuário' }).click()
   await page.getByRole('button', { name: 'Abrir Clara, assistente de IA' }).click()
   const painel = page.getByRole('dialog')
   await painel.getByRole('button', { name: /Como comparar os canais/ }).click()
@@ -49,8 +49,8 @@ test('deve abrir o atlas pelo Início do profissional', async ({ page, entrarCom
 
 test('deve abrir a lista de pacientes pelo Início do profissional', async ({ page, entrarComo }) => {
   await entrarComo(GANCHO)
-  await page.getByRole('link', { name: 'Abrir pacientes' }).click()
+  await page.getByRole('link', { name: 'Abrir prontuário' }).click()
   await expect(page).toHaveURL('/pacientes')
-  await expect(page.getByRole('heading', { name: 'Pacientes', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Prontuário', level: 1 })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Novo paciente' })).toBeVisible()
 })

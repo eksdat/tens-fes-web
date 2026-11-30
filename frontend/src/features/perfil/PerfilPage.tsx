@@ -103,7 +103,7 @@ export function PerfilPage() {
       mostrar({
         tipo: 'sucesso',
         titulo: 'Perfil atualizado',
-        texto: 'Seu perfil agora é Profissional. Você já tem acesso à área de pacientes.',
+        texto: 'Seu perfil agora é Profissional. Você já tem acesso ao prontuário.',
       })
     } catch (erro) {
       const lido = lerErroAtualizacaoPerfil(erro)

@@ -108,7 +108,7 @@ describe('profissional', () => {
     renderizar('PROFISSIONAL')
 
     const pratica = within(screen.getByRole('region', { name: 'Prática clínica' }))
-    expect(pratica.getByRole('link', { name: 'Abrir pacientes' })).toHaveAttribute('href', '/pacientes')
+    expect(pratica.getByRole('link', { name: 'Abrir prontuário' })).toHaveAttribute('href', '/pacientes')
   })
 
   test('deveMostrarSimuladorAtlasEBibliotecaNasFerramentas', () => {
