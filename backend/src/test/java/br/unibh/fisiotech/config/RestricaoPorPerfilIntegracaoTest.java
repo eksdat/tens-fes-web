@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -123,12 +124,19 @@ class RestricaoPorPerfilIntegracaoTest {
         mvc.perform(post("/api/v1/simulacoes/ia/chat").header(HttpHeaders.AUTHORIZATION, bearer())
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/simulacoes/ia/chat/conversas").header(HttpHeaders.AUTHORIZATION, bearer()))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/simulacoes/ia/chat/conversas").header(HttpHeaders.AUTHORIZATION, bearer())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"ids\":[\"00000000-0000-4000-8000-000000000001\"]}"))
+                .andExpect(status().isForbidden());
 
         sub = UUID.randomUUID().toString();
         cadastrar(PROFISSIONAL);
         mvc.perform(post("/api/v1/simulacoes/ia/chat").header(HttpHeaders.AUTHORIZATION, bearer())
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/simulacoes/ia/chat/conversas").header(HttpHeaders.AUTHORIZATION, bearer()))
+                .andExpect(status().isOk());
     }
 
     @Test

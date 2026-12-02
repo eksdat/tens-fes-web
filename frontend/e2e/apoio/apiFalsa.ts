@@ -12,6 +12,16 @@ type DadosSessao = Corpo<{ dataHora: string }>
 type Paciente = DadosPaciente & { id: string; profissionalId: string }
 type Avaliacao = DadosAvaliacao & { id: string; pacienteId: string }
 type Sessao = DadosSessao & { id: string; pacienteId: string }
+type MensagemClaraFalsa = { papel: 'usuario' | 'assistente'; texto: string }
+type ConversaClaraFalsa = {
+  id: string
+  profissionalId: string
+  modalidade: 'TENS' | 'FES'
+  titulo: string
+  mensagens: MensagemClaraFalsa[]
+  atualizadoEm: string
+  ultimaResposta: Record<string, unknown> | null
+}
 
 const agora = () => new Date().toISOString()
 
@@ -40,7 +50,14 @@ export class ApiFalsa {
   readonly pacientes: Paciente[] = []
   readonly avaliacoes: Avaliacao[] = []
   readonly sessoes: Sessao[] = []
+  readonly conversasClara: ConversaClaraFalsa[] = []
   readonly conteudos: ConteudoFalso[] = conteudosIniciais()
+  /** Resposta customizada do chat da Clara para o teste em execução. */
+  responderChat?: (pedido: {
+    modalidade: 'TENS' | 'FES'
+    mensagens: MensagemClaraFalsa[]
+    conversaId?: string
+  }) => { status?: number; json?: Record<string, unknown> } | null
   /** Chamadas que este falso não sabe responder. O teste falha se sobrar alguma. */
   readonly naoAtendidas: string[] = []
   private readonly supabase: SupabaseFalso
@@ -60,6 +77,27 @@ export class ApiFalsa {
   adicionarPaciente(profissional: Conta, dados: { nome: string; sobrenome: string; identificador: string; dataNascimento: string }) {
     const carimbo = { criadoEm: agora(), criadoPor: profissional.id, alteradoEm: agora(), alteradoPor: profissional.id }
     this.pacientes.push({ ...dados, ...carimbo, email: null, id: crypto.randomUUID(), profissionalId: profissional.id })
+  }
+
+  /** Conversa da Clara já salva na conta do profissional antes do teste. */
+  adicionarConversaClara(profissional: Conta, dados: {
+    id?: string
+    modalidade: 'TENS' | 'FES'
+    mensagens: MensagemClaraFalsa[]
+    atualizadoEm?: string
+    ultimaResposta?: Record<string, unknown> | null
+  }) {
+    const id = dados.id ?? crypto.randomUUID()
+    this.conversasClara.push({
+      id,
+      profissionalId: profissional.id,
+      modalidade: dados.modalidade,
+      titulo: dados.mensagens[0].texto.slice(0, 200),
+      mensagens: [...dados.mensagens],
+      atualizadoEm: dados.atualizadoEm ?? agora(),
+      ultimaResposta: dados.ultimaResposta ?? null,
+    })
+    return id
   }
 
   async ligar(page: Page) {
@@ -98,6 +136,11 @@ export class ApiFalsa {
       // Mesma barreira do SecurityConfig: estudante não entra em /pacientes/**.
       if (conta.perfil !== 'PROFISSIONAL' || conta.semCadastro) return this.problema(route, 403, 'Acesso negado.')
       return this.pacientesDe(route, conta, caminho, url.searchParams)
+    }
+
+    if (caminho.startsWith('/simulacoes/ia/chat')) {
+      if (conta.perfil !== 'PROFISSIONAL' || conta.semCadastro) return this.problema(route, 403, 'Acesso negado.')
+      return this.chatDe(route, conta, caminho)
     }
 
     return this.naoSimulada(route, rota)
@@ -357,6 +400,104 @@ export class ApiFalsa {
       return responder(route, 201, nova)
     }
     return this.naoSimulada(route, `${metodo} sessão`)
+  }
+
+  private chatDe(route: Route, conta: Conta, caminho: string) {
+    const metodo = route.request().method()
+    const minhas = this.conversasClara.filter((c) => c.profissionalId === conta.id)
+
+    if (caminho === '/simulacoes/ia/chat/conversas' && metodo === 'GET') {
+      const resumos = [...minhas]
+        .sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))
+        .map((c) => ({
+          id: c.id,
+          titulo: c.titulo,
+          modalidade: c.modalidade,
+          atualizadoEm: c.atualizadoEm,
+          quantidadePerguntas: c.mensagens.filter((m) => m.papel === 'usuario').length,
+        }))
+      return responder(route, 200, resumos)
+    }
+
+    if (caminho === '/simulacoes/ia/chat/conversas' && metodo === 'DELETE') {
+      const ids = lerCorpo<{ ids?: string[] }>(route).ids ?? []
+      let removidas = 0
+      for (let i = this.conversasClara.length - 1; i >= 0; i--) {
+        const atual = this.conversasClara[i]
+        if (atual.profissionalId === conta.id && ids.includes(atual.id)) {
+          this.conversasClara.splice(i, 1)
+          removidas++
+        }
+      }
+      if (removidas === 0) return this.problema(route, 404, 'Conversa não encontrada.')
+      return responder(route, 204)
+    }
+
+    const detalhe = caminho.match(/^\/simulacoes\/ia\/chat\/conversas\/([^/]+)$/)
+    if (detalhe && metodo === 'GET') {
+      const conversa = minhas.find((c) => c.id === detalhe[1])
+      if (!conversa) return this.problema(route, 404, 'Conversa não encontrada.')
+      return responder(route, 200, {
+        id: conversa.id,
+        titulo: conversa.titulo,
+        modalidade: conversa.modalidade,
+        atualizadoEm: conversa.atualizadoEm,
+        mensagens: conversa.mensagens,
+        ultimaResposta: conversa.ultimaResposta,
+      })
+    }
+
+    if (caminho === '/simulacoes/ia/chat' && metodo === 'POST') {
+      const corpo = lerCorpo<{
+        modalidade: 'TENS' | 'FES'
+        mensagens: MensagemClaraFalsa[]
+        conversaId?: string
+      }>(route)
+      const existente = corpo.conversaId ? minhas.find((c) => c.id === corpo.conversaId) : undefined
+      if (corpo.conversaId && !existente) {
+        return this.problema(route, 404, 'Conversa não encontrada.')
+      }
+      const custom = this.responderChat?.(corpo)
+      if (custom?.status && custom.status >= 400) {
+        return responder(route, custom.status, custom.json ?? {})
+      }
+      const payload = (custom?.json ?? {
+        foraDeEscopo: false,
+        resposta: 'Resposta simulada.',
+        rascunho: '',
+        fontes: [],
+        simulacao: null,
+        limites: {},
+      }) as Record<string, unknown>
+      if (payload.foraDeEscopo) {
+        return responder(route, 200, { ...payload, ...(corpo.conversaId ? { conversaId: corpo.conversaId } : {}) })
+      }
+      if (existente) {
+        existente.modalidade = corpo.modalidade
+        existente.atualizadoEm = agora()
+        existente.mensagens.push(corpo.mensagens[corpo.mensagens.length - 1], {
+          papel: 'assistente',
+          texto: String(payload.resposta),
+        })
+        const respostaFinal = { ...payload, conversaId: existente.id }
+        existente.ultimaResposta = respostaFinal
+        return responder(route, 200, respostaFinal)
+      }
+      const novoId = crypto.randomUUID()
+      const respostaFinal = { ...payload, conversaId: novoId }
+      this.conversasClara.push({
+        id: novoId,
+        profissionalId: conta.id,
+        modalidade: corpo.modalidade,
+        titulo: corpo.mensagens[0].texto.slice(0, 200),
+        mensagens: [...corpo.mensagens, { papel: 'assistente', texto: String(payload.resposta) }],
+        atualizadoEm: agora(),
+        ultimaResposta: respostaFinal,
+      })
+      return responder(route, 200, respostaFinal)
+    }
+
+    return this.naoSimulada(route, `${metodo} ${caminho}`)
   }
 
   /** Mesmo formato do GlobalExceptionHandler (ProblemDetail, com "erros" por campo quando houver). */
