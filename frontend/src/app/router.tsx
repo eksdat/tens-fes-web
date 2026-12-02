@@ -84,7 +84,7 @@ export const router = createBrowserRouter([
               {
                 element: <ProtectedRoute perfil="PROFISSIONAL" />,
                 children: [
-                  { path: '/pacientes', handle: { titulo: 'Pacientes' }, element: <PacientesPage /> },
+                  { path: '/pacientes', handle: { titulo: 'Prontuário' }, element: <PacientesPage /> },
                   { path: '/pacientes/novo', handle: { titulo: 'Novo paciente' }, element: <PacienteFormPage /> },
                   { path: '/pacientes/:id', handle: { titulo: 'Paciente' }, element: <PacienteFormPage /> },
                   { path: '/pacientes/:id/avaliacoes/nova', handle: { titulo: 'Avaliação inicial' }, element: <AvaliacaoFormPage /> },

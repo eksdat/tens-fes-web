@@ -19,7 +19,7 @@ const ACOES: Atalho[] = [
 ]
 
 export function atalhosDoPerfil(perfil: Usuario['perfil'] | undefined): Atalho[] {
-  const modulos = ABAS.map<Atalho>(({ rotulo, para, perfil }) => ({ rotulo, grupo: 'Módulos', para, perfil }))
+  const modulos = ABAS.map<Atalho>(({ rotulo, para, perfil, palavras }) => ({ rotulo, grupo: 'Módulos', para, perfil, palavras }))
   return [...modulos, ...ACOES].filter((a) => !a.perfil || a.perfil === perfil)
 }
 

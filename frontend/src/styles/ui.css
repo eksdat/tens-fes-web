@@ -3283,6 +3283,15 @@ fieldset.tf-captcha {
   border-bottom: 0;
 }
 
-.tf-chat-sessoes { list-style: none; margin: 0; padding: 0; max-height: 45dvh; overflow: auto; }
-.tf-chat-sessoes button { display: grid; gap: .25rem; text-align: left; width: 100%; padding: .75rem; background: transparent; color: inherit; border: 0; border-bottom: 1px solid currentColor; cursor: pointer; font: inherit; }
+.tf-chat-acoes-historico { gap: var(--space-2); }
+.tf-chat-barra-selecao { padding: var(--space-3); }
+.tf-chat-sessoes { list-style: none; margin: 0; padding: 0; max-height: 45dvh; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+.tf-chat-sessoes li { min-width: 0; border-bottom: 1px solid var(--line); }
+.tf-chat-sessoes li[data-selecionada='true'] { background: var(--brand-tint); border-radius: var(--radius-md); }
+.tf-chat-sessao-abrir { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; text-align: left; width: 100%; min-height: var(--target-min); padding: var(--space-3); background: transparent; color: inherit; border: 0; border-radius: var(--radius-md); cursor: pointer; font: inherit; }
+.tf-chat-sessao-abrir:hover { background: var(--surface-100); }
+.tf-chat-sessao-selecao { width: 100%; padding: var(--space-3); border-radius: var(--radius-md); }
+.tf-chat-sessao-texto { display: grid; gap: .25rem; min-width: 0; flex: 1; }
 .tf-chat-sessoes strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-chat-sessoes small { color: var(--ink-muted); }
+.tf-chat-sessoes li[data-selecionada='true'] small { color: var(--ink); }

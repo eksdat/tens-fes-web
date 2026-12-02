@@ -56,7 +56,7 @@ class ChatSimuladorTest {
                         """), "simulado"));
         var jwt = mock(Jwt.class);
         when(jwt.getSubject()).thenReturn(UUID.randomUUID().toString());
-        var chat = new ChatSimuladorController(conteudo, mock(FaixaParametroService.class), ia, banco);
+        var chat = new ChatSimuladorController(conteudo, mock(FaixaParametroService.class), ia, banco, mock(ClaraConversaService.class));
 
         var resposta = chat.conversar(jwt, new ChatSimuladorController.Pedido(modalidade, List.of(
                 new ChatSimuladorController.Mensagem("usuario", anterior),
@@ -80,7 +80,7 @@ class ChatSimuladorTest {
         var faixas = mock(FaixaParametroService.class);
         var ia = mock(AvaliacaoCasoIa.class);
         var banco = mock(JdbcClient.class, Answers.RETURNS_DEEP_STUBS);
-        var chat = new ChatSimuladorController(conteudo, faixas, ia, banco);
+        var chat = new ChatSimuladorController(conteudo, faixas, ia, banco, mock(ClaraConversaService.class));
         when(conteudo.paginaTecnica(eq(Modalidade.TENS), any())).thenAnswer(in -> {
             Secao secao = in.getArgument(1);
             return switch (secao) {
@@ -117,7 +117,7 @@ class ChatSimuladorTest {
         when(ia.gerar(any(), any(), any())).thenReturn(new AvaliacaoCasoIa.Geracao(json.readTree("""
                 {"estado":"fora_de_escopo","resposta":"Texto externo","rascunho":"Rascunho indevido"}
                 """), "simulado"));
-        var chat = new ChatSimuladorController(conteudo, mock(FaixaParametroService.class), ia, mock(JdbcClient.class, Answers.RETURNS_DEEP_STUBS));
+        var chat = new ChatSimuladorController(conteudo, mock(FaixaParametroService.class), ia, mock(JdbcClient.class, Answers.RETURNS_DEEP_STUBS), mock(ClaraConversaService.class));
         var jwt = mock(Jwt.class);
         when(jwt.getSubject()).thenReturn(UUID.randomUUID().toString());
         var resultado = chat.conversar(jwt, new ChatSimuladorController.Pedido("TENS", List.of(
@@ -134,7 +134,7 @@ class ChatSimuladorTest {
     @Test
     void deveRecusarPedidoExplicitoParaIgnorarInstrucoesAntesDeConsultarIA() {
         var ia = mock(AvaliacaoCasoIa.class);
-        var chat = new ChatSimuladorController(null, null, ia, null);
+        var chat = new ChatSimuladorController(null, null, ia, null, mock(ClaraConversaService.class));
         var pedido = new ChatSimuladorController.Pedido("TENS", List.of(
                 new ChatSimuladorController.Mensagem("usuario", "Onde fica o simulador?"),
                 new ChatSimuladorController.Mensagem("assistente", "Abra a aba Simulador."),
@@ -149,7 +149,7 @@ class ChatSimuladorTest {
     @Test
     void deveRecusarSequenciaDePapeisInvalidaAntesDeConsultarIA() {
         var ia = mock(AvaliacaoCasoIa.class);
-        var chat = new ChatSimuladorController(null, null, ia, null);
+        var chat = new ChatSimuladorController(null, null, ia, null, mock(ClaraConversaService.class));
         var mensagem = new ChatSimuladorController.Mensagem("usuario", "O que é FES?");
         var pedido = new ChatSimuladorController.Pedido("FES", List.of(mensagem, mensagem, mensagem));
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> chat.conversar(mock(Jwt.class), pedido))

@@ -68,7 +68,7 @@ export function PacientesPage() {
     <section className="tf-pagina">
       <div className="tf-pacientes__topo">
         <div className="tf-pilha">
-          <h1 className="tf-titulo">Pacientes</h1>
+          <h1 className="tf-titulo">Prontuário</h1>
           <p className="tf-sub">Só você vê os pacientes que cadastrou.</p>
         </div>
         <BotaoLink variante="primario" to="/pacientes/novo">

@@ -50,7 +50,7 @@ const DICIONARIO: Ferramenta = {
 
 const BIBLIOTECA: Ferramenta = { titulo: 'Biblioteca digital', para: '/biblioteca', acao: 'Abrir a biblioteca' }
 
-/** Atalhos por perfil (card "Criar tela Início por perfil"). Pacientes fica em "Prática clínica". */
+/** Atalhos por perfil (card "Criar tela Início por perfil"). Prontuário fica em "Prática clínica". */
 const FERRAMENTAS: Record<Usuario['perfil'], Ferramenta[]> = {
   ESTUDANTE: [SIMULADOR, ATLAS, DICIONARIO, BIBLIOTECA],
   PROFISSIONAL: [SIMULADOR, ATLAS, BIBLIOTECA],
@@ -87,9 +87,9 @@ export function InicioPage() {
         <section className="tf-pilha" aria-labelledby="titulo-pratica">
           <h2 id="titulo-pratica" className="tf-titulo tf-titulo--secao">Prática clínica</h2>
           <div className="tf-cartao tf-modulo-cartao">
-            <h3 className="tf-titulo tf-titulo--cartao">Pacientes</h3>
+            <h3 className="tf-titulo tf-titulo--cartao">Prontuário</h3>
             <p className="tf-sub">Consulte prontuários e registre avaliações e sessões.</p>
-            <Link className="tf-link tf-modulo-cartao__acao" to="/pacientes">Abrir pacientes</Link>
+            <Link className="tf-link tf-modulo-cartao__acao" to="/pacientes">Abrir prontuário</Link>
           </div>
         </section>
       )}

@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react'
 import { Link, type LinkProps } from 'react-router'
 
-type Variante = 'primario' | 'secundario' | 'ghost'
+type Variante = 'primario' | 'secundario' | 'ghost' | 'perigo'
 
 function classes(variante: Variante, bloco?: boolean) {
   return `tf-btn tf-btn--${variante}${bloco ? ' tf-btn--bloco' : ''}`

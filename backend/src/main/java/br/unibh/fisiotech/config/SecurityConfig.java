@@ -54,7 +54,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/revisao/**").access(AuthorizationManagers.allOf(
                                 AuthorityAuthorizationManager.hasRole("REVISOR"), SESSAO_COM_MFA))
                         .requestMatchers("/api/v1/casos-clinicos/**").hasRole("ESTUDANTE")
-                        .requestMatchers("/api/v1/simulacoes/ia/chat").hasRole("PROFISSIONAL")
+                        .requestMatchers("/api/v1/simulacoes/ia/chat", "/api/v1/simulacoes/ia/chat/**").hasRole("PROFISSIONAL")
                         .anyRequest().hasAnyRole("ESTUDANTE", "PROFISSIONAL"))
                 .build();
     }
